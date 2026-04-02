@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>오늘의 일기</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Pretendard", "Noto Sans KR", Arial, sans-serif;
+      background: #f5f6f8;
+      color: #24324a;
+    }
+
+    .page {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 16px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 860px;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 0 18px 45px rgba(31, 41, 55, 0.08);
+    }
+
+    .section {
+      margin-bottom: 28px;
+    }
+
+    .label {
+      display: block;
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 14px;
+      color: #22324d;
+    }
+
+    .input,
+    .textarea {
+      width: 100%;
+      border: 2px solid #d9dee8;
+      border-radius: 18px;
+      padding: 18px 22px;
+      font-size: 24px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      color: #24324a;
+    }
+
+    .input::placeholder,
+    .textarea::placeholder {
+      color: #9aa5b5;
+    }
+
+    .input:focus,
+    .textarea:focus {
+      border-color: #ffb400;
+      box-shadow: 0 0 0 4px rgba(255, 180, 0, 0.15);
+    }
+
+    .weather-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .weather-btn {
+      border: 2px solid #d9dee8;
+      background: #fff;
+      border-radius: 18px;
+      padding: 18px 12px;
+      font-size: 18px;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .weather-btn:hover,
+    .back-btn:hover,
+    .submit-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .weather-btn:hover {
+      border-color: #ffb400;
+    }
+
+    .weather-btn.active {
+      background: linear-gradient(135deg, #ffbf00, #ff9200);
+      border-color: transparent;
+      color: white;
+      font-weight: 700;
+      box-shadow: 0 10px 24px rgba(255, 166, 0, 0.25);
+    }
+
+    .textarea {
+      min-height: 320px;
+      resize: vertical;
+      line-height: 1.7;
+    }
+
+    .submit-btn,
+    .back-btn {
+      width: 100%;
+      border: none;
+      border-radius: 20px;
+      color: white;
+      font-size: 30px;
+      font-weight: 800;
+      padding: 24px 20px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .submit-btn {
+      background: linear-gradient(90deg, #ffb400, #ff8a00);
+    }
+
+    .submit-btn:hover {
+      box-shadow: 0 16px 30px rgba(255, 153, 0, 0.28);
+    }
+
+    .back-btn {
+      background: #8d9aae;
+      margin-top: 16px;
+    }
+
+    .back-btn:hover {
+      box-shadow: 0 12px 24px rgba(102, 116, 139, 0.24);
+    }
+
+    .result {
+      margin-top: 20px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: #fff7e8;
+      color: #8a5a00;
+      font-size: 18px;
+      display: none;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .result-title {
+      font-size: 34px;
+      font-weight: 800;
+      margin: 0 0 24px;
+    }
+
+    .summary-box,
+    .emotion-box,
+    .detail-box {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .box-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 0 0 12px;
+    }
+
+    .summary-text,
+    .detail-text {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.8;
+      color: #334155;
+    }
+
+    .emotion-main {
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .emotion-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .tag {
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: #fff1c7;
+      color: #8a5a00;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .card {
+        padding: 24px;
+      }
+
+      .label,
+      .result-title {
+        font-size: 24px;
+      }
+
+      .input,
+      .textarea,
+      .summary-text,
+      .detail-text {
+        font-size: 20px;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .weather-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .submit-btn,
+      .back-btn {
+        font-size: 24px;
+        padding: 20px 18px;
+      }
+
+      .emotion-main {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+    <div class="card">
+      <section id="writePage">
+        <div class="section">
+          <label class="label" for="title">제목</label>
+          <input id="title" class="input" type="text" placeholder="오늘의 제목을 입력하세요" />
+        </div>
+
+        <div class="section">
+          <span class="label">날씨</span>
+          <div class="weather-grid" id="weatherGrid">
+            <button class="weather-btn" type="button" data-weather="맑음">☀️ 맑음</button>
+            <button class="weather-btn" type="button" data-weather="흐림">☁️ 흐림</button>
+            <button class="weather-btn" type="button" data-weather="비">🌧️ 비</button>
+            <button class="weather-btn" type="button" data-weather="눈">❄️ 눈</button>
+            <button class="weather-btn" type="button" data-weather="바람">💨 바람</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <label class="label" for="content">오늘 하루는 어떠셨나요?</label>
+          <textarea id="content" class="textarea" placeholder="오늘 있었던 일, 느낀 감정, 생각들을 자유롭게 적어보세요..."></textarea>
+        </div>
+
+        <button class="submit-btn" id="submitBtn" type="button">일기 완성하기</button>
+        <div class="result" id="resultBox"></div>
+        <div class="result" id="loadingBox">GPT가 일기를 읽고 감정을 분석하는 중이에요...</div>
+      </section>
+
+      <section id="resultPage" class="hidden">
+        <h1 class="result-title">오늘의 감정 리포트</h1>
+
+        <div class="summary-box">
+          <h2 class="box-title">일기 요약</h2>
+          <p class="summary-text" id="summaryText"></p>
+        </div>
+
+        <div class="emotion-box">
+          <h2 class="box-title">감정 판단</h2>
+          <div class="emotion-main" id="emotionMain"></div>
+          <div class="emotion-tags" id="emotionTags"></div>
+        </div>
+
+        <div class="detail-box">
+          <h2 class="box-title">한줄 피드백</h2>
+          <p class="detail-text" id="detailText"></p>
+        </div>
+
+        <button class="back-btn" id="backBtn" type="button">다시 일기 쓰기</button>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const weatherButtons = document.querySelectorAll('.weather-btn');
+    const resultBox = document.getElementById('resultBox');
+    const titleInput = document.getElementById('title');
+    const contentInput = document.getElementById('content');
+    const writePage = document.getElementById('writePage');
+    const resultPage = document.getElementById('resultPage');
+    const summaryText = document.getElementById('summaryText');
+    const emotionMain = document.getElementById('emotionMain');
+    const emotionTags = document.getElementById('emotionTags');
+    const detailText = document.getElementById('detailText');
+
+    let selectedWeather = '';
+
+    weatherButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        weatherButtons.forEach((btn) => btn.classList.remove('active'));
+        button.classList.add('active');
+        selectedWeather = button.dataset.weather;
+      });
+    });
+
+    async function analyzeDiaryWithGPT({ title, weather, content }) {
+      const response = await fetch('/api/analyze-diary', {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ title, weather, content })
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || '감정 분석 요청에 실패했어요.');
+      }
+
+      return response.json();
+    }
+
+    document.getElementById('submitBtn').addEventListener('click', async () => {
+      const title = titleInput.value.trim();
+      const content = contentInput.value.trim();
+      const loadingBox = document.getElementById('loadingBox');
+
+      if (!title || !selectedWeather || !content) {
+        resultBox.style.display = 'block';
+        resultBox.textContent = '제목, 날씨, 일기 내용을 모두 입력해 주세요.';
+        return;
+      }
+
+      resultBox.style.display = 'none';
+      loadingBox.style.display = 'block';
+
+      try {
+        const analysis = await analyzeDiaryWithGPT({
+          title,
+          weather: selectedWeather,
+          content
+        });
+
+        summaryText.textContent = analysis.summary;
+        emotionMain.textContent = analysis.emotion;
+        detailText.textContent = analysis.feedback;
+        emotionTags.innerHTML = '';
+
+        analysis.tags.forEach((tag) => {
+          const tagElement = document.createElement('span');
+          tagElement.className = 'tag';
+          tagElement.textContent = tag;
+          emotionTags.appendChild(tagElement);
+        });
+
+        writePage.classList.add('hidden');
+        resultPage.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (error) {
+        resultBox.style.display = 'block';
+        resultBox.textContent = error.message || '분석 중 오류가 발생했어요.';
+      } finally {
+        loadingBox.style.display = 'none';
+      }
+    });
+
+    document.getElementById('backBtn').addEventListener('click', () => {
+      resultBox.style.display = 'none';
+      document.getElementById('loadingBox').style.display = 'none';
+      resultPage.classList.add('hidden');
+      writePage.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+</body>
+
+</html>
