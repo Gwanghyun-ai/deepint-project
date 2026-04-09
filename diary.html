@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>오늘의 일기</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+  <h1>오늘의 일기</h1>
+  <p class="date">2026년 4월 9일 목요일</p>
+
+  <label>제목</label>
+  <input id="title" placeholder="오늘의 제목을 입력하세요">
+
+  <label>날씨</label>
+  <div class="weather">
+    <button onclick="setWeather('맑음')">☀️ 맑음</button>
+    <button onclick="setWeather('흐림')">☁️ 흐림</button>
+    <button onclick="setWeather('비')">🌧️ 비</button>
+    <button onclick="setWeather('눈')">❄️ 눈</button>
+    <button onclick="setWeather('바람')">🌬️ 바람</button>
+  </div>
+
+  <label>오늘 하루는 어떠셨나요?</label>
+  <textarea id="content" placeholder="오늘 있었던 일, 느낌, 생각을 적어보세요..."></textarea>
+
+  <button class="submit" onclick="saveDiary()">일기 완성하기</button>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
